@@ -1,0 +1,72 @@
+{
+  "name": "@littlesirius/dsh-session-title",
+  "version": "0.0.0-dev.0",
+  "private": true,
+  "description": "Development scaffold for a DeepSeek Harness session title plugin.",
+  "license": "MIT",
+  "author": {
+    "name": "Xiao-Jiang-233",
+    "url": "https://github.com/Xiao-Jiang-233"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Xiao-Jiang-233/dsh-session-title.git"
+  },
+  "homepage": "https://github.com/Xiao-Jiang-233/dsh-session-title#readme",
+  "bugs": {
+    "url": "https://github.com/Xiao-Jiang-233/dsh-session-title/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "session-title",
+    "smart-rename"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=24",
+    "dsh": "0.4.0-rc.1"
+  },
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "LICENSE",
+    "SECURITY.md",
+    "lib/index.js",
+    "lib/client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web"
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check --error-on-warnings .",
+    "format": "biome format --write .",
+    "test": "npm run build && node --test",
+    "check:pack": "node scripts/check-package.mjs",
+    "verify": "npm run lint && npm run typecheck && npm test && npm run check:pack",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "esbuild": "0.28.2",
+    "typescript": "6.0.3",
+    "yaml": "2.9.1"
+  }
+}

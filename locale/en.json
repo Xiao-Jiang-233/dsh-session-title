@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Session title",
+    "description": "Development scaffold only. It does not read conversations, call models, or change titles."
+  }
+}

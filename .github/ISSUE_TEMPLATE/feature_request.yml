@@ -1,0 +1,18 @@
+name: 功能建议
+description: 说明使用场景、期望行为与验收方式
+title: "[Feature] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 想解决什么问题？
+      description: 请用虚构对话举例，不要填写敏感内容。
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 怎样判断功能达到了预期？
+      description: 给出触发操作、期望结果和不能改变的现有行为。
+    validations:
+      required: true

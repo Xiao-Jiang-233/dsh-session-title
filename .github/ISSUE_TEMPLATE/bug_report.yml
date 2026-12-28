@@ -1,0 +1,27 @@
+name: 缺陷报告
+description: 记录可重复的问题及其环境
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: 如涉及安全漏洞，请按仓库根目录的 SECURITY.md 私下报告。普通缺陷请使用合成会话，不要上传真实对话、密钥、完整日志或本机配置。
+  - type: textarea
+    id: environment
+    attributes:
+      label: 环境
+      description: 操作系统、DSH 版本、插件版本或提交，以及其他已启用的标题插件。
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 最小复现步骤
+      description: 说明初始标题状态、合成消息、点击顺序及出现频率。
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 预期结果与实际结果
+    validations:
+      required: true

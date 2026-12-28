@@ -1,0 +1,3 @@
+- insert:
+    - id: dsh-session-title
+      name: '@littlesirius/dsh-session-title'
