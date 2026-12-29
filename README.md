@@ -1,6 +1,6 @@
 # DSH Session Title
 
-DeepSeek Harness 智能会话标题插件，npm 包名 `@littlesirius/dsh-session-title`。
+`@littlesirius/dsh-session-title` 计划改进 DeepSeek Harness 官方实验包 `@deepseek-ai/dsh-experimental-session-titles-bundle` 的自动标题生成。目标是让长会话仍能跟上新需求，并降低推理预算耗尽导致的失败。手动改名保留 DSH 原生行为，不提供一键智能重命名。
 
 作者：[Xiao-Jiang-233](https://github.com/Xiao-Jiang-233) · [MIT 许可证](LICENSE) · [安全问题报告](SECURITY.md)
 
@@ -19,8 +19,8 @@ npm run verify
 
 | 目录 | 职责 |
 | --- | --- |
-| `src/host/` | 宿主入口，未来负责标题服务、模型调用和写入校验 |
-| `src/client/` | Web 模块工厂，未来负责会话菜单及反馈 |
+| `src/host/` | 宿主入口，计划接入原生标题服务，由宿主校验并保存结果 |
+| `src/client/` | 现有空 Web 模块工厂，自动标题方案无需新增界面 |
 | `src/shared/` | 两端共享的标识与纯逻辑，不依赖宿主或 DOM |
 | `locale/` | 插件管理器读取的中、英文元数据 |
 | `scripts/` | 构建双端产物、核对打包范围 |
@@ -28,12 +28,12 @@ npm run verify
 
 ## 项目资料
 
-- [设计评审稿 v0.1](DESIGN-v0.1.md)：目标、待定选项及 T01～T18 产品验收场景。
+- [设计 v0.1（评审通过）](DESIGN-v0.1.md)：官方基线、预算对照、M0～M5 实施计划及 T01～T18 验收场景。
 - [贡献流程](CONTRIBUTING.md)：Linear 项目入口、工单引用、分支和评审要求。
 - [维护约定](AGENTS.md)：变更边界与自动化协作规则。
 - [发布前核对](docs/release.md) · [变更记录](CHANGELOG.md)
 
-当前工程采用 TypeScript，开发时构建，安装端不执行编译脚本。开发包暂以 DSH `0.4.0-rc.1` 为验证基准。设计默认沿用官方 `all-prompts` 自然标题，不追加分类或 Emoji。M1 将逐版验证兼容范围，目前尚未实机验收。
+当前工程采用 TypeScript，开发时构建，安装端不执行编译脚本。开发包暂以 DSH `0.4.0-rc.1` 为验证基准。设计默认沿用官方 `all-prompts` 自然标题，不追加分类或 Emoji。M1 先比较官方原配置与仅调整预算的结果，再决定生成器的接入方式；逐版验证兼容范围，目前尚未实机验收。
 
 ## 开源授权
 
