@@ -1,6 +1,8 @@
 MIT License
 
 Copyright (c) 2026 Xiao-Jiang-233
+Copyright (c) 2026 DeepSeek (title prompt, message framing and reference
+fixtures from @deepseek-ai/dsh-session-title-all-prompts-llm 0.4.0-rc.1)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

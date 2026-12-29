@@ -3,8 +3,12 @@
     "target": "ES2022",
     "module": "ESNext",
     "moduleResolution": "Bundler",
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "@deepseek-ai/dsh-llm/types": ["./src/host/dsh-llm.d.ts"]
+    },
     "resolveJsonModule": true,
-    "types": [],
+    "types": ["node"],
     "strict": true,
     "noEmit": true,
     "noUncheckedIndexedAccess": true,
