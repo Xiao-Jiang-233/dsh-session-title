@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -26,5 +26,10 @@ jobs:
         with:
           node-version-file: .node-version
           cache: npm
+      - name: Report runner and tool versions
+        run: |
+          echo "Runner: ${{ runner.os }} ${{ runner.arch }}"
+          node --version
+          npm --version
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run verify
