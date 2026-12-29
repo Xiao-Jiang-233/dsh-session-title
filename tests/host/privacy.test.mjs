@@ -88,3 +88,34 @@ test('T16: reject a bare value echoed from an explicit credential assignment', a
     await assert.rejects(generate(req), { message: 'Invalid title output' })
   }
 })
+
+for (const [scenario, text, value] of [
+  ['query parameter', 'https://example.invalid/?token=sampleValue889&mode=demo', 'sampleValue889'],
+  ['inline code', 'token=`sampleValue889`', 'sampleValue889'],
+  ['fullwidth separator', 'API_KEY＝sampleValue889', 'sampleValue889'],
+  ['short punctuated value', 'token=a.b', 'a.b'],
+  ['query fragment', 'https://example.invalid/?token=sampleValue889#view', 'sampleValue889'],
+  ['cookie', 'Cookie: theme=light; id=`sampleValue889`', 'sampleValue889'],
+  ['fullwidth punctuation', '密码＝sampleValue889！请检查', 'sampleValue889'],
+  ['literal ampersand', 'password="demo&two"', 'demo&two'],
+  ['leading punctuation', 'password="#sampleValue889"', '#sampleValue889'],
+  ['later query parameter', 'token=other&key=1&secret=sampleValue889', 'sampleValue889'],
+  ['after an empty parameter', '?token=&secret=sampleValue889&mode=demo', 'sampleValue889'],
+  ['quoted query value', "?token=other&secret='sampleValue889'", 'sampleValue889'],
+  ['inline query value', '?token=other&secret=`a.b`', 'a.b'],
+  ['quoted query with fragment', '?token=other&secret="Redis#42"', 'Redis#42'],
+]) {
+  test(`T16: reject a bare credential echo (${scenario})`, async (t) => {
+    const { ctx, received } = fakeModel(t, { respond: () => chunks(`Check ${value} now`) })
+    const generate = bindTitleExecutor(ctx, candidateConfig)
+    const events = []
+    const req = request(events, { messages: [{ seq: 0, text }] })
+    await assert.rejects(generate(req), { message: 'Invalid title output' })
+    assert.equal(received.length, 1)
+    assert.equal(received[0].messages[0].content[0].text.includes(JSON.stringify(text)), true)
+    assert.deepEqual(
+      events.map((event) => event.type),
+      ['session/title-llm-request'],
+    )
+  })
+}

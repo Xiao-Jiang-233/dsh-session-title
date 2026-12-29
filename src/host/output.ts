@@ -8,16 +8,25 @@ const invalid = () => new Error('Invalid title output')
 function nonTitle(text: string): boolean {
   const structure = /```|~~~|^[`"'“‘{[<]|^#{1,6} |^[-*+] |^\*|^\d+[.)] |<\/?(?:think|title)>/iu
   const scalar = /^(?:true|false|null|-?\d+(?:\.\d+)?(?:e[+-]?\d+)?)$/iu
+  // Visible blocks are joined with spaces. Only standalone labels introduce commentary.
+  const explanation =
+    /(?:^|[\s:;,!?|()。—–])([*_]{0,3})(?:explanation|reason|解释|说明)(?:\1 *:| *:\1)/iu
   const english =
-    /^(?:(?:(?:suggested |proposed )?title|explanation|reason) *:|here(?:'s| is) |this is (?:the |a )?title\b|this (?:session|conversation) (?:is|covers|discusses) )/iu
+    /^(?:(?:suggested |proposed )?title *:|here(?:'s| is) |this is (?:the |a )?title\b|this (?:session|conversation) (?:is|covers|discusses) )/iu
   const chinese =
-    /^(?:(?:标题|建议标题|解释|说明) *:|(?:以下|下面)是|这是一个关于|(?:我建议的|本次对话的)?标题是|(?:本次|这次|本)(?:对话|会话|讨论)(?:的|是|主要|涉及|围绕))/u
-  return structure.test(text) || scalar.test(text) || english.test(text) || chinese.test(text)
+    /^(?:(?:标题|建议标题) *:|(?:以下|下面)是|这是一个关于|(?:我建议的|本次对话的)?标题是|(?:本次|这次|本)(?:对话|会话|讨论)(?:的|是|主要|涉及|围绕))/u
+  return (
+    structure.test(text) ||
+    scalar.test(text) ||
+    explanation.test(text) ||
+    english.test(text) ||
+    chinese.test(text)
+  )
 }
 
 // Share field recognition for direct output and bare values echoed from the request.
 const assignment =
-  /(?:authorization|cookie|password|passwd|secret|api[ _-]?key|token|密码|密钥|令牌)["']?\s*[:：=]\s*(?:(?:bearer|basic)\s+)?["']?([^\s"'`,;，；。！？]*)/giu
+  /(?:authorization|cookie|password|passwd|secret|api[ _-]?key|token|密码|密钥|令牌)["'`]?\s*[:=]\s*(?:(?:bearer|basic)\s+)?["'`]?([^\s"'`,;。]*)/giu
 const auth =
   /\b(?:bearer +(?!tokens?\b)|basic +(?=[a-z0-9+/]{8,})(?=[a-z0-9+/]*[0-9+/=]))([\w.+/=-]{6,})/giu
 
@@ -32,29 +41,45 @@ function sensitive(title: string, messages: readonly SessionTitleUserMessage[]):
 
   // Delimiters next to a pasted credential need not be echoed by the model.
   const folded = title.toLowerCase()
-  const words = folded.split(/[^\p{L}\p{N}]+/u)
   function contains(value: string): boolean {
-    // Short values only match whole words, not arbitrary substrings of technical names.
+    if (!value) return false
     if (value.length >= 4) return folded.includes(value)
-    return value.length > 0 && (folded === value || words.includes(value))
+    // Match the entire short literal, including punctuation, but not inside a longer word.
+    for (let i = folded.indexOf(value); i >= 0; i = folded.indexOf(value, i + 1)) {
+      if (
+        !/[\p{L}\p{N}]$/u.test(folded.slice(0, i)) &&
+        !/^[\p{L}\p{N}]/u.test(folded.slice(i + value.length))
+      )
+        return true
+    }
+    return false
   }
   function echoed(raw: string): boolean {
-    const value = raw.normalize('NFKC').toLowerCase()
+    const value = raw.toLowerCase()
     if (contains(value)) return true
     let end = value.length
     while (end && /[.!?)\]}>、]/u.test(value.charAt(end - 1))) end--
     return end < value.length && contains(value.slice(0, end))
   }
+  function hasEcho(text: string, pattern: RegExp): boolean {
+    for (const [, value] of text.matchAll(pattern)) {
+      if (value && echoed(value)) return true
+    }
+    return false
+  }
   for (const { text } of messages) {
-    for (const pattern of [assignment, auth]) {
-      for (const [, value] of text.matchAll(pattern)) {
-        if (value && echoed(value)) return true
+    // Keep fullwidth sentence breaks distinct from literal ASCII punctuation in secrets.
+    const comparable = text.replace(/[！？]/gu, ' ').normalize('NFKC')
+    if (hasEcho(comparable, assignment) || hasEcho(comparable, auth)) return true
+    // Check each parameter separately, preserving separators inside a quoted value.
+    if (/[&#]/u.test(comparable)) {
+      const parameters = /(?:^|[?&#\s"'`])[\p{L}\p{N}_.-]+=(?:["'`][^\s"'`]*|[^&#\s"'`]+)/gu
+      for (const [parameter] of comparable.matchAll(parameters)) {
+        if (hasEcho(parameter, assignment)) return true
       }
     }
-    for (const [header] of text.matchAll(/\bcookie *[:：][^\r\n]+/giu)) {
-      for (const [, value] of header.matchAll(/= *["']?([^\s;"',，；。！？]+)/gu)) {
-        if (value && echoed(value)) return true
-      }
+    for (const [header] of comparable.matchAll(/\bcookie *:[^\r\n]+/giu)) {
+      if (hasEcho(header, /= *["'`]?([^\s;"'`,。]+)/gu)) return true
     }
   }
   return false

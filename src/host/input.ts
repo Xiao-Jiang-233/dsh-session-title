@@ -11,7 +11,7 @@ function frame(messages: readonly Message[], currentTitle?: string): string {
 }
 
 const confirmation =
-  /^(?:(?:继续|好的?|谢谢|收到|明白了|ok(?:ay)?|thanks?|thank you|continue)(?:[\s,.!;，。！；…]+|$))+$/iu
+  /^(?:(?:(?:请?继续|好的?|谢谢|收到|明白了)+|ok(?:ay)?|thanks?|thank you|continue)(?:[\s,.!;，。！；…]+|$))+$/iu
 const marker = '\n[...]\n'
 
 function clip({ seq, text }: Message, budget: number): Message {

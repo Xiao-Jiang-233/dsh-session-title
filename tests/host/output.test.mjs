@@ -95,6 +95,53 @@ test('T08/T09: reject the whole result on invalid structure or obvious commentar
   }
 })
 
+test('T08: reject explanatory labels following a title across visible blocks', () => {
+  for (const blocks of [
+    [visible('Fix Redis'), visible('Explanation: I chose this because Redis failed.')],
+    [visible('修复 Redis'), reasoning, visible('说明：这是本次对话的主题')],
+    [visible('Fix Redis'), visible('Reason'), visible(': the user requested it')],
+  ]) {
+    assert.throws(() => parse(blocks), { message: 'Invalid title output' })
+  }
+})
+
+test('T08: reject a title with an explicit inline explanation', () => {
+  for (const text of [
+    'Fix Redis — Explanation: this was the main task',
+    'Fix Redis Reason: connection errors',
+    '修复 Redis。解释：用户要求排查连接失败',
+  ]) {
+    assert.throws(() => parse([visible(text)]), { message: 'Invalid title output' })
+  }
+})
+
+test('T08: emphasized explanation labels still introduce commentary', () => {
+  for (const blocks of [
+    [visible('Fix Redis **Explanation:** main task')],
+    [visible('Fix Redis'), visible('**Reason:** user asked')],
+    [visible('修复 Redis **解释**：主题')],
+  ]) {
+    assert.throws(() => parse(blocks), { message: 'Invalid title output' })
+  }
+})
+
+test('T09: preserve ordinary technical fragments and label-like words in titles', () => {
+  assert.equal(
+    parse([visible('Fix Redis'), visible('connection limits')]),
+    'Fix Redis connection limits',
+  )
+  assert.equal(parse([visible('Fix issue'), visible('42')]), 'Fix issue 42')
+  for (const title of [
+    'Node.js: explain errors',
+    'HTTP reason phrases',
+    'AbortSignal.reason: handle cancellation',
+    'Fix X-Reason: header',
+    'Redis 配置说明：连接池',
+  ]) {
+    assert.equal(parse([visible(title)]), title)
+  }
+})
+
 test('T09: enforce 80 UTF-8 bytes after cleanup without cutting an overlong title', () => {
   const exact = `${'测'.repeat(26)}AB`
   assert.equal(parse([visible(` **${exact}** `)]), exact)
@@ -187,4 +234,27 @@ test('T16: punctuation may be part of a credential, not just a delimiter', () =>
   }
   const normal = { finish: { kind: 'stop' }, blocks: [visible('Deploy Redis')] }
   assert.equal(parseTitle(normal, [{ seq: 0, text: 'token=is' }]), 'Deploy Redis')
+})
+
+test('T16: URL separators inside quoted values do not end the credential', () => {
+  const title = 'Fix Redis connection'
+  const response = { finish: { kind: 'stop' }, blocks: [visible(title)] }
+  for (const text of [
+    'password="Redis#2026"',
+    'password=`Redis&mode=demo`',
+    '?token=other&secret="Redis#42"',
+  ]) {
+    assert.equal(parseTitle(response, [{ seq: 0, text }]), title)
+  }
+})
+
+test('T16: match short literal values at word boundaries, not inside technical terms', () => {
+  const messages = [{ seq: 0, text: 'token=a.b' }]
+  const response = (title) => ({ finish: { kind: 'stop' }, blocks: [visible(title)] })
+  for (const title of ['Inspect data.box', 'Check a.backup', 'Keep xa.b', 'Update aXb now']) {
+    assert.equal(parseTitle(response(title), messages), title)
+  }
+  assert.throws(() => parseTitle(response('data.box and a.b'), messages), {
+    message: 'Invalid title output',
+  })
 })

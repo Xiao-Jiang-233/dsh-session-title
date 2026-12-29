@@ -217,6 +217,8 @@ test('T05: a whole chain of acknowledgement phrases must not displace a long req
   }
   for (const text of [
     '好的，继续排查 SSH 断线',
+    '请继续排查 SSH 断线',
+    '好的继续，改用 PostgreSQL',
     '谢谢，换 Redis',
     'OK, continue with unit tests',
     '好？',
@@ -224,3 +226,17 @@ test('T05: a whole chain of acknowledgement phrases must not displace a long req
     assert.deepEqual(check([task, { seq: 11, text }], 1024), [{ seq: 11, text }])
   }
 })
+
+for (const text of ['请继续', '好的继续', '好的，请继续。']) {
+  test(`T05: keep the latest long task before “${text}” only when selection is needed`, () => {
+    const task = { seq: 1, text: `${'x'.repeat(1200)}换 Redis` }
+    const rows = [task, { seq: 11, text }]
+    assert.deepEqual(check(rows, 4096, anchor), rows)
+    const selected = check(rows, 1024, anchor)
+    assert.deepEqual(
+      selected.map((row) => row.seq),
+      [task.seq],
+    )
+    assert.ok(selected[0].text.endsWith('换 Redis'))
+  })
+}
