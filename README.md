@@ -33,7 +33,7 @@ npm run verify
 - [维护约定](AGENTS.md)：变更边界与自动化协作规则。
 - [发布前核对](docs/release.md) · [变更记录](CHANGELOG.md)
 
-当前工程采用 TypeScript，开发时构建，安装端不执行编译脚本。目标宿主是 DSH `0.4.0-rc.1`，真实挂载和兼容性未验证。
+当前工程采用 TypeScript，开发时构建，安装端不执行编译脚本。开发包暂以 DSH `0.4.0-rc.1` 为验证基准。设计默认沿用官方 `all-prompts` 自然标题，不追加分类或 Emoji。M1 将逐版验证兼容范围，目前尚未实机验收。
 
 ## 开源授权
 
